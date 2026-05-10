@@ -22,8 +22,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/book', [BookController::class, 'index'])->name('book.index');
     Route::get('/book/create', [BookController::class, 'create'])->name('book.create');
     Route::post('/book/store', [BookController::class, 'store'])->name('book.store');
-    Route::get('/book/{id}', [BookController::class, 'edit'])->name('book.edit');
-    Route::patch('/book/{id}/update', [BookController::class, 'update'])->name('book.update');
+    Route::get('/book/{id}/edit', [BookController::class, 'edit'])->name('book.edit'); // Fixed route name
+    Route::patch('/book/{id}', [BookController::class, 'update'])->name('book.update'); // Fixed route
+    Route::delete('/book/{id}', [BookController::class, 'destroy'])->name('book.destroy'); // Added destroy route
 });
 
 

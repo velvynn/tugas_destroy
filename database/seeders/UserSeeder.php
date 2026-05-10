@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -16,25 +15,43 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        Role::create(['name' => 'pustakawan']);
-        Role::create(['name' => 'mahasiswa']);
+        // Create roles
+        Role::firstOrCreate(['name' => 'pustakawan']);
+        Role::firstOrCreate(['name' => 'mahasiswa']);
 
-        User::create([
-            'npm' => 001,
+        // Create Pustakawan user
+        $pustakawan = User::create([
+            'npm' => '001',
             'username' => 'Pustakawan',
             'first_name' => 'Pustakawan',
-            'last_name' => '1',
+            'last_name' => 'Satu',
             'email' => 'pustakawan@gmail.com',
             'password' => Hash::make('password123'),
-        ])->assignRole('pustakawan');
+        ]);
+        $pustakawan->assignRole('pustakawan');
 
-        User::create([
-            'npm' => 5520123024,
-            'username' => 'Mahasiswa',
+        // Create Mahasiswa users
+        $mahasiswa1 = User::create([
+            'npm' => '5520123024',
+            'username' => 'Mahasiswa1',
             'first_name' => 'Mahasiswa',
-            'last_name' => '1',
+            'last_name' => 'Satu',
             'email' => 'mhs1@gmail.com',
             'password' => Hash::make('password123'),
-        ])->assignRole('mahasiswa');
+        ]);
+        $mahasiswa1->assignRole('mahasiswa');
+
+        $mahasiswa2 = User::create([
+            'npm' => '5520123025',
+            'username' => 'Mahasiswa2',
+            'first_name' => 'Mahasiswa',
+            'last_name' => 'Dua',
+            'email' => 'mhs2@gmail.com',
+            'password' => Hash::make('password123'),
+        ]);
+        $mahasiswa2->assignRole('mahasiswa');
+
+        // Create additional users using factory (10 users with mahasiswa role)
+        User::factory(10)->mahasiswa()->create();
     }
 }

@@ -38,8 +38,8 @@ class BookController extends Controller
             'year' => 'required|integer|digits:4|min:1900|max:'.(date('Y')),
             'publisher' => 'required|max:255',
             'city' => 'required|max:255',
-            'cover' => 'required|image',
-            'bookshelf_id' => 'required',
+            'cover' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'bookshelf_id' => 'required|exists:bookshelves,id',
         ]);
 
         if($request->hasFile('cover'))
@@ -55,7 +55,7 @@ class BookController extends Controller
         Book::create($validated);
 
         $notification = array(
-            'message' => 'Data Berhasil diSimpan',
+            'message' => 'Data Berhasil disimpan',
             'alert-type' => 'success'
         );
 
@@ -63,6 +63,8 @@ class BookController extends Controller
         {
             return redirect()->route('book.index')->with($notification);
         }
+        
+        return redirect()->route('book.index')->with($notification);
     }
 
     /**
@@ -70,7 +72,8 @@ class BookController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $book = Book::findOrFail($id);
+        return view('books.show', compact('book'));
     }
 
     /**
@@ -94,17 +97,20 @@ class BookController extends Controller
             'year' => 'required|integer|digits:4|min:1900|max:'.(date('Y')),
             'publisher' => 'required|max:255',
             'city' => 'required|max:255',
-            'cover' => 'required|image',
-            'bookshelf_id' => 'required',
+            'cover' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Changed to nullable
+            'bookshelf_id' => 'required|exists:bookshelves,id',
         ]);
 
-        $book = Book::find($id);
+        $book = Book::findOrFail($id);
+        
         if($request->hasFile('cover'))
         {
-            if($book->cover != null)
+            // Delete old cover if exists
+            if($book->cover != null && Storage::disk('public')->exists('cover_buku/'. $book->cover))
             {
-                Storage::delete('storage/cover_buku/'. $book->cover);
+                Storage::disk('public')->delete('cover_buku/'. $book->cover);
             }
+            
             $path = $request->file('cover')->storeAs(
                 'cover_buku/',
                 'cover_buku_'.time(). '.' . $request->file('cover')->extension(),
@@ -113,17 +119,14 @@ class BookController extends Controller
             $validated['cover'] = basename($path);
         }
 
-        Book::where('id', $id)->update($validated);
+        $book->update($validated);
 
         $notification = array(
-            'message' => 'Data Berhasil diSimpan',
+            'message' => 'Data Berhasil diupdate',
             'alert-type' => 'success'
         );
 
-        if($request->save)
-        {
-            return redirect()->route('book.index')->with($notification);
-        }
+        return redirect()->route('book.index')->with($notification);
     }
 
     /**
@@ -131,6 +134,31 @@ class BookController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        try {
+            $book = Book::findOrFail($id);
+            
+            // Delete cover file if exists
+            if($book->cover != null && Storage::disk('public')->exists('cover_buku/'. $book->cover))
+            {
+                Storage::disk('public')->delete('cover_buku/'. $book->cover);
+            }
+            
+            $book->delete();
+            
+            $notification = array(
+                'message' => 'Data Berhasil dihapus',
+                'alert-type' => 'success'
+            );
+            
+            return redirect()->route('book.index')->with($notification);
+            
+        } catch (\Exception $e) {
+            $notification = array(
+                'message' => 'Gagal menghapus data: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            );
+            
+            return redirect()->route('book.index')->with($notification);
+        }
     }
 }

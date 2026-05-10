@@ -33,13 +33,23 @@
                                 <td>{{ $book->publisher }}</td>
                                 <td>{{ $book->city }}</td>
                                 <td>
-                                    <img src="{{ asset('storage/cover_buku/'. $book->cover) }}" alt="cover" width="100px">
-                                    
+                                    @if($book->cover)
+                                        <img src="{{ asset('storage/cover_buku/'. $book->cover) }}" alt="cover" width="100px">
+                                    @else
+                                        <img src="{{ asset('images/no-cover.png') }}" alt="no cover" width="100px">
+                                    @endif
                                 </td>
-                                <td>{{ $book->bookshelf->name}}</td>
+                                <td>{{ $book->bookshelf->name }}</td>
                                 <td>
-                                    <x-primary-button tag="a" href="{{ route('book.edit', $book->id) }}">Edit</x-primary-button>
-                                    <x-danger-button>Delete</x-danger-button>
+                                    <div class="flex gap-2 justify-center">
+                                        <x-primary-button tag="a" href="{{ route('book.edit', $book->id) }}">Edit</x-primary-button>
+                                        
+                                        <form action="{{ route('book.destroy', $book->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus buku {{ $book->title }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-danger-button type="submit">Delete</x-danger-button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
